@@ -1,0 +1,2 @@
+- targets: ["shortener-normal:3000"]
+  labels: { service: url-shortener-service, environment: normal, instance: shortener-1 }

@@ -1,0 +1,37 @@
+local.file_match "sources" {
+  sync_period = "3s"
+  path_targets = [{
+    __path__ = "/logs/url/service.jsonl",
+    service = "url-shortener-service",
+    environment = "normal",
+    instance = "shortener-1",
+  }, {
+    __path__ = "/logs/lab/service.jsonl",
+    service = "url-shortener-service",
+    environment = "lab",
+    instance = "shortener-lab",
+  }]
+}
+
+loki.source.file "urls" {
+  targets = local.file_match.sources.targets
+  forward_to = [loki.process.application.receiver]
+}
+
+loki.process "application" {
+  stage.json {
+    expressions = { timestamp = "timestamp" }
+    drop_malformed = true
+  }
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,90 @@
+name: obs05
+x-local: &local
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: local
+    options: { max-size: "5m", max-file: "2" }
+
+services:
+  prometheus:
+    <<: *local
+    image: prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=3d", "--storage.tsdb.retention.size=512MB"]
+    secrets: [metrics, lab_metrics]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/targets:/etc/prometheus/targets:ro
+      - metrics_data:/prometheus
+    ports: ["127.0.0.1:${PROM_PORT:-19091}:9090"]
+    networks: [monitoring, local, normal, lab]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      timeout: 4s
+      retries: 6
+
+  loki:
+    <<: *local
+    image: grafana/loki:3.7.9@sha256:0db216b630ae1f348a1584c67f3cead8b4c1fc839169a39501db664744158e28
+    command: ["-config.file=/etc/loki/atlas.yaml"]
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/atlas.yaml:ro
+      - loki_data:/loki
+    networks: [monitoring]
+
+  alloy:
+    <<: *local
+    image: grafana/alloy:v1.12.2@sha256:f94b1c82957accb77cd11385fd5e3600758ef1b1ab79557c97319ad28590735a
+    command: ["run", "--disable-reporting", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    user: '473:473'
+    cap_drop: [ALL]
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - url_logs:/logs/url:ro
+      - lab_logs:/logs/lab:ro
+      - positions:/var/lib/alloy/data
+    networks: [monitoring]
+    depends_on: [loki]
+
+  grafana:
+    <<: *local
+    image: grafana/grafana:12.3.3@sha256:9e1e77ade304069aee3196e9a4f210830e96e80ce9a2640891eccc324b152faf
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3002}:3000"]
+    networks: [monitoring, local]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    secrets: [grafana]
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/etc/atlas-dashboards:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+networks:
+  monitoring: { internal: true }
+  local: {}
+  normal: { name: atlas05_normal, internal: true }
+  lab: { name: atlas05_lab_scrape, internal: true }
+volumes:
+  url_logs: { name: "${URL_LOG_VOLUME:-short05_url_logs}", external: true }
+  lab_logs: { name: atlas05_lab_logs }
+  metrics_data: {}
+  loki_data: {}
+  positions: {}
+  grafana_data: {}
+secrets:
+  metrics: { file: .secrets/metrics }
+  lab_metrics: { file: .secrets/lab_metrics }
+  grafana: { file: .secrets/grafana }

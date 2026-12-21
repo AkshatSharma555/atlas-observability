@@ -1,0 +1,17 @@
+name: Validate monitoring
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check.mjs
+      - run: pwsh -File scripts/setup.ps1
+      - run: |
+          docker volume create short05_url_logs
+          docker compose config -q
+          docker compose run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker compose run --rm --no-deps loki -config.file=/etc/loki/atlas.yaml -verify-config=true
+          docker compose run --rm --no-deps alloy validate /etc/alloy/config.alloy
