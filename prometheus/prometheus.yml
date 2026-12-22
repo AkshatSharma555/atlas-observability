@@ -14,3 +14,9 @@ scrape_configs:
       credentials_file: /run/secrets/lab_metrics
     file_sd_configs:
       - files: [/etc/prometheus/targets/lab.yml]
+  - job_name: atlas-authentication
+    authorization:
+      credentials_file: /run/secrets/auth_metrics
+    static_configs:
+      - targets: ["authentication-normal:3100"]
+        labels: { service: authentication-service, environment: normal, instance: auth-1 }

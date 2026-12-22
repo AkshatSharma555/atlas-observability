@@ -1,0 +1,15 @@
+services:
+  prometheus:
+    secrets: [auth_metrics]
+    networks: [authentication]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  alloy:
+    volumes:
+      - authentication_logs:/logs/auth:ro
+networks:
+  authentication: { name: auth03_scrape, external: true }
+volumes:
+  authentication_logs: { name: auth03_auth_logs, external: true }
+secrets:
+  auth_metrics: { file: .secrets/auth_metrics }
