@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 8s
+scrape_configs:
+  - job_name: atlas-services
+    authorization:
+      credentials_file: /run/secrets/metrics
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/normal.yml]
+  - job_name: atlas-lab
+    scrape_interval: 3s
+    scrape_timeout: 2s
+    authorization:
+      credentials_file: /run/secrets/lab_metrics
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/lab.yml]

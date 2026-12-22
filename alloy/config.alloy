@@ -10,6 +10,11 @@ local.file_match "sources" {
     service = "url-shortener-service",
     environment = "lab",
     instance = "shortener-lab",
+  }, {
+    __path__ = "/logs/auth/service.jsonl",
+    service = "authentication-service",
+    environment = "normal",
+    instance = "auth-1",
   }]
 }
 

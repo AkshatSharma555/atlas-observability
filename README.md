@@ -11,15 +11,16 @@ Grafana -> Prometheus + Loki
 
 ## Fresh installation
 
-Use Linux containers in Docker Desktop with Compose v2 or later and PowerShell 7.4+. Use ports 19091 and 3002 or set PROM_PORT and GRAFANA_PORT. Check existing project and volume ownership first. Run setup once. Preserve .secrets with persistent storage.
+Use Linux containers in Docker Desktop with Compose v2 or later and PowerShell 7.4+. Use ports 19091 and 3002 or set PROM_PORT and GRAFANA_PORT. Check existing project and volume ownership first. Run setup once. Preserve .secrets with persistent storage. Default startup retains URL Shortener and lab monitoring. Select the [appropriate file set](docs/AUTHENTICATION.md) on every Compose invocation for opt-in modes.
 
 ```powershell
 pwsh -File scripts/setup.ps1 -TokenPath ../url-shortener-service/.service-secrets/metrics
+# Default URL mode only.
 docker compose --env-file .env.example -p obs05 config -q
 docker compose --env-file .env.example -p obs05 up -d --wait
 ```
 
-For independent startup without an application, omit -TokenPath to generate a fresh token and set URL_LOG_VOLUME to a new empty external volume you create for this purpose. Default short05_url_logs is created by the standalone deployment. Match .secrets/metrics to the service token before connecting. Never pair a reused data directory with freshly generated credentials. Grafana admin reads .secrets/grafana on first initialization. Lab scraping has a separate .secrets/lab_metrics.
+For monitoring-only startup, omit -TokenPath, set URL_LOG_VOLUME to a dedicated empty external volume. Default short05_url_logs is created by the standalone deployment. Match .secrets/metrics to the service token before connecting. Never pair a reused data directory with freshly generated credentials. Grafana admin reads .secrets/grafana on first initialization. Lab scraping has a separate .secrets/lab_metrics.
 
 Open [Grafana](http://127.0.0.1:3002/d/atlas-operations) and [Prometheus targets](http://127.0.0.1:19091/targets). Grafana provisions atlas-prom and atlas-loki from grafana/provisioning and the 14 panels from grafana/dashboards/operations.json. Filter by service and environment. Lab DOWN is expected outside experiments. A blank error panel can mean no matching events. Check up and file discovery before interpreting gaps. Loki is private. Restrict Docker access and loopback clients to trusted operators.
 
@@ -31,3 +32,7 @@ Open [Grafana](http://127.0.0.1:3002/d/atlas-operations) and [Prometheus targets
 4. Validate with the commands in .github/workflows/check.yml and recreate affected collectors after config changes. Verify authenticated up, request counts and recent log lines in Explore. Grafana variables discover atlas- jobs. No new installation is needed.
 
 TSDB retention is three days or 512 MB, whichever is reached first. Loki retains 72h with delayed deletion. Monitor disk capacity for Loki, positions and Grafana. cAdvisor remains deferred. Only process metrics are available. Use docker compose -p obs05 stop for a reversible pause. Disconnect consumers before network removal. Never delete volumes to resolve a startup error.
+
+## Authentication integration
+
+See [Authentication Operations](docs/AUTHENTICATION.md) before deploying this branch. Only the opt-in modes require a dedicated Authentication network, log volume and bearer credential.

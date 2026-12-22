@@ -7,7 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24.x }
       - run: node scripts/check.mjs
+      - run: node scripts/check-modes.mjs
       - run: pwsh -File scripts/setup.ps1
       - run: |
           docker volume create short05_url_logs

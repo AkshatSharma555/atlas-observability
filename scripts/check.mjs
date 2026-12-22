@@ -27,3 +27,14 @@ const alloy=read('alloy/config.alloy');
 assert.doesNotMatch(alloy,/requestId/);
 assert.ok(alloy.includes('/logs/url/service.jsonl'));
 assert.ok(alloy.includes('/logs/lab/service.jsonl'));
+
+const auth = JSON.parse(read('grafana/dashboards/authentication.json'))
+assert.equal(auth.uid,'authentication-operations')
+assert.equal(auth.panels.length,19)
+assert.equal(auth.panels.flatMap(panel=>panel.targets).length,24)
+for(const panel of auth.panels) for(const query of panel.targets){
+  assert.ok(query.expr.includes('service="authentication-service"'))
+  assert.ok(['atlas-prom','atlas-loki'].includes(query.datasource.uid))
+}
+assert.ok(prom.includes('credentials_file: /run/secrets/auth_metrics'))
+assert.ok(alloy.includes('/logs/auth/service.jsonl'))

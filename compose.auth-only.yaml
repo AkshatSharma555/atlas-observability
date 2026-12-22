@@ -1,0 +1,22 @@
+# Apply after compose.both.yaml using Compose 2.24.4 or later.
+services:
+  prometheus:
+    secrets: !override [auth_metrics]
+    networks: !override [monitoring, local, authentication]
+    volumes: !override
+      - ./prometheus/auth.yml:/etc/prometheus/prometheus.yml:ro
+      - metrics_data:/prometheus
+  alloy:
+    volumes: !override
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - authentication_logs:/logs/auth:ro
+      - positions:/var/lib/alloy/data
+networks:
+  normal: !reset null
+  lab: !reset null
+volumes:
+  url_logs: !reset null
+  lab_logs: !reset null
+secrets:
+  metrics: !reset null
+  lab_metrics: !reset null
