@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: notification
+    authorization:
+      credentials_file: /run/secrets/notify_metrics
+    dns_sd_configs:
+      - names: [api]
+        type: A
+        port: 3200
+        refresh_interval: 15s
+      - names: [worker, dispatcher]
+        type: A
+        port: 9200
+        refresh_interval: 15s
+    relabel_configs:
+      - target_label: service
+        replacement: notification-service
+      - target_label: environment
+        replacement: normal
+      - source_labels: [__meta_dns_name]
+        target_label: component

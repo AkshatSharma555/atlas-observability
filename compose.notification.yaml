@@ -1,0 +1,30 @@
+services:
+  prometheus:
+    secrets: !override [notify_metrics]
+    networks: !override [monitoring, local, notification]
+    volumes: !override
+      - ./prometheus/notification.yml:/etc/prometheus/prometheus.yml:ro
+      - metrics_data:/prometheus
+  grafana:
+    volumes: !override
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./notification:/etc/atlas-dashboards:ro
+  alloy:
+    volumes: !override
+      - ./alloy/notification.alloy:/etc/alloy/config.alloy:ro
+      - ${NOTIFY_LOG_PATH:-./.state/notification}:/logs/notify:ro
+      - positions:/var/lib/alloy/data
+networks:
+  normal: !reset null
+  lab: !reset null
+  notification: {external: true, name: "${NOTIFY_PROJECT:-notify03}_scrape"}
+volumes:
+  url_logs: !reset null
+  lab_logs: !reset null
+secrets:
+  metrics: !reset null
+  lab_metrics: !reset null
+  notify_metrics: {file: "${NOTIFY_TOKEN_PATH:-./.secrets/notify_metrics}"}
+  grafana: {file: "${NOTIFY_GRAFANA_PATH:-./.secrets/grafana}"}
