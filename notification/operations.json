@@ -558,6 +558,106 @@
           }
         }
       ]
+    },
+    {
+      "title": "HTTP responses",
+      "id": 23,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(code)(rate(notify_responses_total[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Provider outcomes",
+      "id": 24,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 88,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(outcome)(rate(notify_provider_total[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Worker processing seconds",
+      "id": 25,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 96,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(notify_processing_seconds_total[2m])) / sum(rate(notify_processing_count[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dead letters",
+      "id": 26,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 96,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(notify_dead_letters)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
     }
   ]
 }

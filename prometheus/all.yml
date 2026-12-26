@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 8s
+scrape_configs:
+  - job_name: atlas-services
+    authorization:
+      credentials_file: /run/secrets/metrics
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/normal.yml]
+  - job_name: atlas-lab
+    scrape_interval: 3s
+    scrape_timeout: 2s
+    authorization:
+      credentials_file: /run/secrets/lab_metrics
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/lab.yml]
+  - job_name: atlas-authentication
+    authorization:
+      credentials_file: /run/secrets/auth_metrics
+    static_configs:
+      - targets: ["authentication-normal:3100"]
+        labels: { service: authentication-service, environment: normal, instance: auth-1 }
+  - job_name: notification
+    authorization:
+      credentials_file: /run/secrets/notify_metrics
+    dns_sd_configs:
+      - names: [notification-api]
+        type: A
+        port: 3200
+        refresh_interval: 15s
+      - names: [notification-worker, notification-dispatcher]
+        type: A
+        port: 9200
+        refresh_interval: 15s
+    relabel_configs:
+      - target_label: service
+        replacement: notification-service
+      - target_label: environment
+        replacement: normal
+      - source_labels: [__meta_dns_name]
+        target_label: component
