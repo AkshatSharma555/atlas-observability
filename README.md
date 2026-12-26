@@ -1,5 +1,7 @@
 # Atlas Observability
 
+For optional Notification-only monitoring or combined collection with the two existing services, follow [Notification Operations](docs/NOTIFICATION.md). The default configuration does not require a Notification token.
+
 One self-hosted monitoring installation for independent HTTP services. No application code, host agents, Docker socket, business database or fault controller required.
 
 ```text
