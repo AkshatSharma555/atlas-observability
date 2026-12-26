@@ -1,0 +1,16 @@
+services:
+  prometheus:
+    secrets: [notify_metrics]
+    networks: [notification]
+    volumes:
+      - ./prometheus/all.yml:/etc/prometheus/prometheus.yml:ro
+  alloy:
+    volumes:
+      - ./alloy/all.alloy:/etc/alloy/config.alloy:ro
+      - notify_logs:/logs/notify:ro
+networks:
+  notification: {external: true, name: "${NOTIFY_PROJECT:-notify03}_scrape"}
+volumes:
+  notify_logs: {external: true, name: "${NOTIFY_PROJECT:-notify03}_notify_logs"}
+secrets:
+  notify_metrics: {file: "${NOTIFY_TOKEN_PATH:-./.secrets/notify_metrics}"}

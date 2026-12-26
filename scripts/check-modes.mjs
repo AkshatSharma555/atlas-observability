@@ -5,15 +5,15 @@ import {basename,resolve} from 'node:path'
 
 const docker = (...args) => execFileSync('docker',args,{encoding:'utf8'})
 const files = ['docker-compose.yml','compose.both.yaml','compose.auth-only.yaml']
-for(const [index,config] of ['url.yml','prometheus.yml','auth.yml'].entries()){
-  const args = files.slice(0,index+1).flatMap(file=>['-f',file])
+for(const [index,config] of ['url.yml','prometheus.yml','auth.yml','all.yml','notification.yml'].entries()){
+  const args = (index===4?[files[0],'compose.notification.yaml']:index===3?[...files.slice(0,2),'compose.all.yaml']:files.slice(0,index+1)).flatMap(file=>['-f',file])
   const model = JSON.parse(docker('compose',...args,'config','--format','json'))
   const {prometheus:p,alloy:a} = model.services
-  const auth = index!==0, url = index!==2
-  const required = [...(auth?['auth_metrics']:[]),...(url?['metrics','lab_metrics']:[])]
+  const auth = index!==0 && index!==4, url = index!==2 && index!==4, notify=index>=3
+  const required = [...(notify?['notify_metrics']:[]),...(auth?['auth_metrics']:[]),...(url?['metrics','lab_metrics']:[])]
   assert.deepEqual(Object.keys(model.secrets).sort(),[...required,'grafana'].sort())
   assert.deepEqual(p.secrets.map(x=>x.source).sort(),required.sort())
-  for(const [name,active] of [['authentication',auth],['normal',url],['lab',url]]){
+  for(const [name,active] of [['notification',notify],['authentication',auth],['normal',url],['lab',url]]){
     assert.equal(name in p.networks,active)
     assert.equal(name in model.networks,active)
   }
@@ -31,6 +31,6 @@ for(const [index,config] of ['url.yml','prometheus.yml','auth.yml'].entries()){
   docker(...run,'--entrypoint','/bin/promtool','-v',resolve('prometheus')+':/etc/prometheus:ro',
     ...required.flatMap(k=>['-v',resolve('.env.example')+':/run/secrets/'+k+':ro']),
     p.image,'check','config','/etc/prometheus/'+config)
-  if(index===0) docker(...run,'-v',resolve('alloy')+':/etc/alloy:ro',a.image,'validate','/etc/alloy/config.alloy')
+  if(index===0 || notify) docker(...run,'-v',resolve('alloy')+':/etc/alloy:ro',a.image,'validate','/etc/alloy/'+(index===3?'all.alloy':index===4?'notification.alloy':'config.alloy'))
   console.log(config,'model, mounts, secrets and collector syntax passed')
 }

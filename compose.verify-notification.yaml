@@ -1,0 +1,23 @@
+services:
+  prometheus:
+    restart: "no"
+    volumes: !override ["./prometheus/notification.yml:/etc/prometheus/prometheus.yml:ro"]
+    tmpfs: [/prometheus:mode=1777]
+  grafana:
+    restart: "no"
+    volumes: !override
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./notification:/etc/atlas-dashboards:ro
+    tmpfs: [/var/lib/grafana:mode=1777]
+  alloy:
+    restart: "no"
+    volumes: !override
+      - ./alloy/notification.alloy:/etc/alloy/config.alloy:ro
+      - ${NOTIFY_LOG_PATH}:/logs/notify:ro
+    tmpfs: [/var/lib/alloy/data:mode=1777]
+  loki:
+    restart: "no"
+    volumes: !override ["./loki/loki.yaml:/etc/loki/atlas.yaml:ro"]
+    tmpfs: [/loki:mode=1777]
+volumes: !reset {}

@@ -1,0 +1,663 @@
+{
+  "uid": "notification-operations",
+  "title": "Notification Operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "title": "Scrape availability",
+      "id": 1,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"notification\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dependency readiness",
+      "id": 2,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "notify_ready",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Request rate by status",
+      "id": 3,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status_class)(rate(notify_http_total[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "HTTP mean seconds",
+      "id": 4,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(notify_http_seconds_total[2m])) / sum(rate(notify_http_total[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Acceptance and replay",
+      "id": 5,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"notification_accepted|duplicate_submission\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Queued by priority",
+      "id": 6,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(priority)(notify_queued)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Oldest pending seconds",
+      "id": 7,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(priority)(notify_age)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Outbox rows",
+      "id": 8,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(notify_outbox)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Worker throughput",
+      "id": 9,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"worker_processing\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "End-to-end mean seconds",
+      "id": 10,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(notify_delivery_seconds_total[2m])) / sum(rate(notify_events_total{event=~\"provider_accepted|delivery_failure|retry_scheduled\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Provider outcomes",
+      "id": 11,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"provider_accepted|delivery_failure\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Retries and deferrals",
+      "id": 12,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"retry_scheduled|provider_deferred\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Unresolved handoffs",
+      "id": 13,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(notify_unresolved)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Scheduled by priority",
+      "id": 14,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(priority)(notify_scheduled)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Cancellation and expiry events",
+      "id": 15,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"notification_cancel|expired\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Breaker state (0 closed, 1 open, 2 probe)",
+      "id": 16,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(notify_breaker)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Rate rejections",
+      "id": 17,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"rate_limited\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Probe seconds",
+      "id": 18,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "notify_probe_seconds",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "CPU seconds per second",
+      "id": 19,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(notify_cpu_seconds_total[2m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "RSS bytes",
+      "id": 20,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 72,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "notify_rss_bytes",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Recovery and breaker events",
+      "id": 21,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(event)(rate(notify_events_total{event=~\"claim_recovered|breaker_transition\"}[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Delivery events",
+      "id": 22,
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "atlas-loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"notification-service\"} | json | event=~\"provider_accepted|delivery_failure|worker_processing|outbox_published\"",
+          "datasource": {
+            "type": "loki",
+            "uid": "atlas-loki"
+          }
+        }
+      ]
+    },
+    {
+      "title": "HTTP responses",
+      "id": 23,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(code)(rate(notify_responses_total[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Provider outcomes",
+      "id": 24,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 88,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(outcome)(rate(notify_provider_total[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Worker processing seconds",
+      "id": 25,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 96,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(notify_processing_seconds_total[2m])) / sum(rate(notify_processing_count[2m]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dead letters",
+      "id": 26,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 96,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(notify_dead_letters)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-prom"
+          }
+        }
+      ]
+    }
+  ]
+}

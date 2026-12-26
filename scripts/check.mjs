@@ -38,3 +38,12 @@ for(const panel of auth.panels) for(const query of panel.targets){
 }
 assert.ok(prom.includes('credentials_file: /run/secrets/auth_metrics'))
 assert.ok(alloy.includes('/logs/auth/service.jsonl'))
+
+const notification=JSON.parse(read('notification/operations.json'))
+assert.deepEqual(notification, JSON.parse(read('grafana/dashboards/notification.json')))
+assert.equal(notification.uid,'notification-operations')
+assert.equal(notification.panels.length,26)
+for(const panel of notification.panels) for(const target of panel.targets){
+  assert.ok(['atlas-prom','atlas-loki'].includes(target.datasource.uid))
+  assert.match(target.expr,/notify_|notification-service|job="notification"/)
+}
